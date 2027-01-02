@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lighttrace"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115,<0.116", "uvicorn>=0.30,<1", "httpx>=0.27,<1", "keyring>=25,<26", "pypdf>=5,<7", "ddgs>=9,<10", "trafilatura>=2,<3", "holidays>=0.7,<1"]
+
+[tool.setuptools.packages.find]
+# Python packages only. workspace/web (including node_modules) and the data
+# directories inside each agent are not packages. When an agent adds Python
+# code outside src/, extend include instead of removing these excludes.
+include = ["workspace", "public*", "agents*"]
+exclude = [
+    "workspace.web*",
+    "agents.*.apps*",
+    "agents.*.code*",
+    "agents.*.configs*",
+    "agents.*.docs*",
+    "agents.*.examples*",
+    "agents.*.potential*",
+    "agents.*.projects*",
+    "agents.*.templates*",
+    "agents.*.tests*",
+]
+namespaces = true

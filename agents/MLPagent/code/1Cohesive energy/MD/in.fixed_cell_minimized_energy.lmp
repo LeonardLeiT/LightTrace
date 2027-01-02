@@ -1,0 +1,106 @@
+# Fixed-Cell Energy Minimization
+# =============================================================================#
+# Atomic setup
+# -----------------------------------------------------------------------------#
+    # General settings
+    units               metal
+    atom_style          atomic
+    boundary            p p p
+
+    # Atom definition
+    variable            Struc string Quartz
+    print               "Struc = ${Struc}"
+    read_data           Structure/${Struc}.lmp
+
+    # Number of atoms
+    variable            N equal count(all)
+    print               "N = ${N}"
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Interatomic Potential
+# -----------------------------------------------------------------------------#
+    # Set up interaction
+    pair_style          ...
+    pair_coeff          ...
+
+    # Neighbor settings
+    neighbor            2.0 bin
+    neigh_modify        check yes every 1 delay 0
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Simulation variables
+# -----------------------------------------------------------------------------#
+    # Energy minimization parameters
+    variable            Etol equal 0.0
+    variable            Ftol equal 1.0e-4
+    variable            Maxiter equal 10000
+    variable            Maxeval equal 100000
+
+    # Thermodynamic output
+    thermo              100
+    thermo_style        custom step atoms pe vol press lx ly lz fmax fnorm
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Initial Configuration
+# -----------------------------------------------------------------------------#
+    # Calculate initial energy
+    run                 0
+
+    # Record initial properties
+    variable            E_initial equal $(pe)
+    variable            V_initial equal $(vol)
+
+    print               "Initial energy = ${E_initial} eV"
+    print               "Initial volume = ${V_initial} Angstrom^3"
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Fixed-Cell Energy Minimization
+# -----------------------------------------------------------------------------#
+    # Relax atomic positions at fixed cell
+    min_style           cg
+    min_modify          norm max
+    minimize            ${Etol} ${Ftol} ${Maxiter} ${Maxeval}
+
+    # Update thermodynamic properties
+    run                 0
+
+    # Save minimized configuration
+    write_data          ${Struc}_min.data
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Energy and Volume Calculation
+# -----------------------------------------------------------------------------#
+    # Total energy and volume
+    variable            E_total equal pe
+    variable            V_total equal vol
+
+    # Energy and volume per atom
+    variable            E_atom equal pe/v_N
+    variable            V_atom equal vol/v_N
+
+    # Volume variation
+    variable            dV equal vol-v_V_initial
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Output Results
+# -----------------------------------------------------------------------------#
+    # Print calculation results
+    print               "========================================"
+    print               "Structure = ${Struc}"
+    print               "Number of atoms = ${N}"
+    print               "Initial energy = ${E_initial} eV"
+    print               "Final energy = ${E_total} eV"
+    print               "Energy per atom = ${E_atom} eV/atom"
+    print               "Volume per atom = ${V_atom} Angstrom^3/atom"
+    print               "========================================"
+
+    # Save energy and volume
+    print               "# Structure N E_total V_total E_atom V_atom" file ${Struc}_Energy.txt
+    print               "${Struc} ${N} ${E_total} ${V_total} ${E_atom} ${V_atom}" append ${Struc}_Energy.txt
+#------------------------------------------------------------------------------#

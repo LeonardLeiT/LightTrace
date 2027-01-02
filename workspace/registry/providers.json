@@ -1,0 +1,61 @@
+{
+  "providers": [
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "host": "https://api.deepseek.com",
+      "protocol": "openai",
+      "reasoning_style": "deepseek",
+      "url": "https://platform.deepseek.com/api_keys"
+    },
+    {
+      "id": "zhipu",
+      "name": "GLM",
+      "host": "https://open.bigmodel.cn/api/paas/v4",
+      "protocol": "openai",
+      "url": "https://bigmodel.cn/usercenter/proj-mgmt/apikeys"
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen",
+      "host": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "protocol": "openai",
+      "url": "https://bailian.console.aliyun.com/"
+    },
+    {
+      "id": "siliconflow",
+      "name": "SiliconFlow",
+      "host": "https://api.siliconflow.cn/v1",
+      "protocol": "openai",
+      "url": "https://cloud.siliconflow.cn/"
+    },
+    {
+      "id": "baichuan",
+      "name": "Baichuan",
+      "host": "https://api.baichuan-ai.com/v1",
+      "protocol": "openai",
+      "url": "https://platform.baichuan-ai.com/"
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "host": "https://api.anthropic.com",
+      "protocol": "anthropic",
+      "url": "https://console.anthropic.com/"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "host": "https://generativelanguage.googleapis.com",
+      "protocol": "gemini",
+      "url": "https://aistudio.google.com/"
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "host": "https://api.openai.com/v1",
+      "protocol": "openai",
+      "url": "https://platform.openai.com/api-keys"
+    }
+  ]
+}

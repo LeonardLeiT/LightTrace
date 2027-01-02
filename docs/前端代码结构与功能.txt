@@ -1,0 +1,268 @@
+LightTrace 前端代码结构与功能
+
+一、启动与访问
+
+前端采用 Vue 3、TypeScript、Vue Router 和 Vite。构建会先检查类型，再生成 dist/。
+main.py 会检查 dist/index.html 及其引用的 JS 和 CSS。缺少构建文件时自动运行 pnpm build。
+缺少构建依赖时先运行 pnpm install --frozen-lockfile。首次构建需要安装 Node.js 和 pnpm。
+在项目根目录运行 python main.py，访问 http://127.0.0.1:2575/ 。
+修改前端源码后在 workspace/web 重新运行 pnpm build。开发时可在 FastAPI 运行期间另开终端执行 pnpm dev，
+访问 Vite 显示的地址。开发服务器将 /api 请求代理到本机 2575 端口。
+
+二、目录与修改入口
+
+workspace/web/
+├─ index.html                  单页应用入口，加载 src/main.ts
+├─ package.json                依赖和开发、构建命令
+├─ pnpm-lock.yaml              锁定依赖版本
+├─ pnpm-workspace.yaml         esbuild 安装脚本设置
+├─ tsconfig.json               TypeScript 类型检查
+├─ vite.config.ts              Vue 编译、开发代理
+├─ assets/              供 /assets 直接读取的 Logo 和服务商图标，唯一资源目录
+│  └─ agents/                  每个智能体一张独立插图，文件名为 <agent_id>.webp
+├─ dist/                       自动生成的 index.html 和 bundles/ 下的 JS、CSS
+└─ src/
+   ├─ main.ts                  读取配置，启动 Vue 并挂载应用
+   ├─ App.vue                  初始化顶栏、页面出口和全局提示
+   ├─ router.ts                网址映射、初始化跳转和标签页标题
+   ├─ base.css                 全局字体、基础控件和通用颜色
+   ├─ config.css               初始化标题及配置页共用的表单间距
+   ├─ components/
+   │  ├─ BrandIcon.vue         服务商和模型优先显示品牌图标，缺失时显示首字母
+   │  ├─ BrandMark.vue         初始化顶栏与侧栏共用的 LightTrace 标识
+   │  ├─ ResourceLinks.vue     Docs 和 GitHub 链接及紧凑图标布局
+   │  ├─ ChoiceMenu.vue        模型和项目下拉菜单
+   │  ├─ WorkspaceLayout.vue   工作空间与设置共用的侧栏和移动端抽屉
+   │  ├─ Dialog.vue            通用弹窗、标题、内容插槽及关闭事件
+    │  ├─ CopyDialog.vue        浏览器拒绝写入剪贴板时，显示并全选文本供手动复制
+    │  ├─ EntryActions.vue      提问和回答下方的操作栏：复制、编辑提问、重新生成和版本切换
+    │  ├─ AttachmentList.vue   输入框和编辑框共用的附件列表、图片预览与移除按钮
+    │  ├─ ProjectFiles.vue     项目文件列表、引用关系、选择复用和删除确认
+    │  ├─ QuestionEditor.vue   在原位置修改提问的编辑框：文字、附件增删、取消和发送
+   │  └─ Icon.vue              通用操作图标，按名称映射到 @lucide/vue 组件
+   ├─ services/
+   │  ├─ api.ts                HTTP 请求及接口数据类型
+   │  ├─ attachments.ts        文件选择、剪贴板文件读取、数量与大小校验
+   │  ├─ modelConfig.ts        模型配置、可选模型、默认项及按顺序保存配置
+   │  ├─ notifications.ts      全局提示内容和自动关闭计时
+    │  ├─ clipboard.ts          复制文本：优先用 Clipboard API，不可用或被拒绝时改用传统方式
+    │  ├─ export.ts             把对话导出为单个 HTML 文件或 Markdown 文本
+    │  ├─ toolTitles.ts         工具调用记录的简短说明，对话页与导出共用
+   │  └─ validHost.ts          服务商地址校验
+   └─ pages/
+      ├─ welcome/Welcome.vue               首次使用欢迎页和配置入口
+      ├─ agent-square/AgentSquare.vue      广场卡片和搜索
+      ├─ agent-square/AgentArt.vue         广场和详情页共用的智能体插图
+      ├─ agent-square/AgentDetail.vue      各智能体共用的简介、工作流、项目卡片和创建入口
+      ├─ workspace/Workspace.vue           侧栏、项目切换、历史列表的时间分组、对话菜单（重命名、删除）、多选和子路由出口
+      ├─ workspace/useWorkspace.ts        当前项目、对话、智能体列表和项目跳转
+      ├─ workspace/Chat.vue                对话页：组合消息区与输入框，管理草稿、模型选择和路由
+      ├─ workspace/MessageList.vue        消息区：滚动与自动跟随、循环渲染每条消息、正在生成的回复
+      ├─ workspace/AttachmentPreview.vue   图片查看器、PDF 和文本预览、下载与保存到项目
+      ├─ workspace/MessageEntry.vue       单条消息：工具记录、思考过程、附件、正文、引用、操作栏、编辑框与复制
+      ├─ workspace/Composer.vue           输入框：绑定 Chat.vue 的草稿和模型，管理待上传附件、发送与停止按钮
+      ├─ workspace/ShareMenu.vue          右上角的分享按钮和导出菜单
+      ├─ workspace/useScrollFollow.ts     消息区滚动跟随的逻辑
+      ├─ workspace/drafts.ts               按项目隔离的临时草稿和模型选择
+      ├─ workspace/store.ts               数据：项目列表、对话摘要、已打开对话的完整记录，以及它们的加载、更新、删除
+      ├─ workspace/streaming.ts           生成过程：每个对话的生成状态、事件处理、按帧刷新、发送、停止、重新生成、修改提问、重新接入
+      ├─ workspace/branches.ts             沿当前分支取出显示的记录，并给提问和回答的各个版本编号
+      ├─ settings/Settings.vue             设置侧栏、返回工作空间及子页面出口
+       ├─ settings/WebSearch.vue           联网搜索引擎状态、SerpAPI 密钥与连通性测试
+      ├─ default-models/DefaultModels.vue  默认助手及可选 Embedding 模型
+      └─ providers/
+         ├─ Providers.vue          页面布局、当前选中项和弹窗入口
+         ├─ useProviderDialogs.ts  弹窗步骤、候选模型、替换凭据标识及取消操作
+         ├─ useModelChecks.ts      并行模型连接检查、排队和结果状态
+         ├─ useProviderHost.ts     API Host 编辑、校验、恢复和保存
+         ├─ catalog.ts             模型前缀和类型判断
+         ├─ components/
+         │  ├─ ProviderList.vue     桌面端服务商搜索、选择及新增入口
+         │  ├─ ProviderConnection.vue  服务商开关、手机端选择、API Key 和 API Host
+         │  ├─ ProviderModels.vue   模型同步、验证、添加和移除操作
+         │  ├─ ModelList.vue        可折叠分组及模型行
+         │  └─ Capabilities.vue     能力图标及提示
+         └─ dialogs/
+            ├─ ApiKeyDialog.vue       密钥输入、显示或隐藏、保存
+            ├─ AddProviderDialog.vue  添加自定义服务商
+            ├─ AddModelDialog.vue     手动添加模型
+            ├─ ModelPicker.vue        同步、搜索、类型筛选、多选和添加
+            └─ VerifyModelsDialog.vue 验证新模型，保存通过的模型并启用服务商
+
+通过 src/router.ts 查找网址对应的页面组件，例如 /providers 对应 src/pages/providers/Providers.vue。
+页面专用组件和弹窗放在页面目录内。跨页面复用的组件放在 src/components/。
+页面和弹窗的样式写在各自的 Vue 文件中。配置页通用样式写在 config.css。
+
+常用修改入口
+工作空间侧栏与设置侧栏的共同尺寸、移动端抽屉在 components/WorkspaceLayout.vue。
+品牌标识在 components/BrandMark.vue。Docs 和 GitHub 地址统一在 components/ResourceLinks.vue 的 links 中填写。
+项目和模型的下拉菜单在 components/ChoiceMenu.vue，项目名显示上限为 20 个字符。
+项目切换和当前对话读取在 workspace/useWorkspace.ts。侧栏、智能体详情和 Task 下拉框共用 openProject。
+对话数据（摘要、已打开的对话）在 workspace/store.ts；回复生成过程（事件处理、停止、重新生成、修改提问、重新接入）在 workspace/streaming.ts。
+对话页由 workspace/Chat.vue 组合：消息区 MessageList.vue、单条消息 MessageEntry.vue、输入框 Composer.vue、分享菜单 ShareMenu.vue。
+侧栏和详情页选择项目后进入 New Chat。Task 下拉框切换项目时保留 Task 模式。
+控制输入框、Chat / Task 切换及提交行为，修改 workspace/Composer.vue 和 workspace/Chat.vue。
+调整草稿隔离规则，修改 workspace/drafts.ts。调整前端缓存和模型偏好，修改 workspace/store.ts；调整生成过程，修改 workspace/streaming.ts。
+调整项目和对话的磁盘存储，修改 public/storage/projects.py 和 public/storage/chats.py。
+providers/useProviderDialogs.ts 统一管理密钥提交、模型保存和替换凭据的取消。
+关闭弹窗、重新编辑或离开页面时，取消未提交的替换。保存中由写入流程处理结果。
+providers/dialogs/ 负责输入、选择和验证进度展示。
+内置服务商定义在 workspace/registry/providers.json，包含 id、name、host、protocol、url。
+public/config/providers.py 校验注册表。public/storage/config.py 读取时补齐内置定义，保存时只记录启用状态、模型和自定义地址。
+services/modelConfig.ts 从 /api/setup 读取 builtins 和已保存的 providers，按 ID 补齐缺少的服务商。
+图标、配色和模型品牌匹配规则由 components/BrandIcon.vue 和 assets/providers/ 管理。
+服务商列表、连接配置和模型操作的界面分别在 providers/components/ 下的三个 Provider 组件中。
+
+功能定位表（按想改的内容找文件）
+
+想改的内容                         后端                                 前端
+侧栏列表、搜索、排序               api/workspace.py                     Workspace.vue、store.ts
+项目与对话的增删改、重命名         api/projects.py、api/chats.py        Workspace.vue、store.ts
+提问、回复生成、停止、重新生成、    api/messages.py、runtime/reply.py    Chat.vue、Composer.vue、streaming.ts
+修改提问、版本切换
+对话树与版本计算                   contracts/branches.py                branches.ts
+消息的显示样式、操作栏             base.css（消息共用样式）             MessageEntry.vue、EntryActions.vue
+输入框、草稿、模型偏好             —                                    Chat.vue、Composer.vue、drafts.ts、store.ts
+导出、分享、复制                   —                                    ShareMenu.vue、services/export.ts、services/clipboard.ts
+对话存储与中断恢复                 storage/chats.py                     —
+流式重连和事件回放                 runtime/live.py、api/messages.py     services/api.ts、streaming.ts
+生成期间的删除保护                 runtime/live.py、api/chats.py        Workspace.vue、store.ts
+                                   api/projects.py
+模型选择与类型校验                 llm/resolver.py、llm/model_registry.py  services/modelConfig.ts、配置页
+模型传输与协议                     llm/client.py、llm/providers/          services/api.ts
+接口地址与数据类型                 api/ 下各文件、contracts/            services/api.ts
+
+后端 public/api 目录按接口地址里的资源名对应文件：/api/workspace 与搜索在 workspace.py，/api/projects 在 projects.py，
+/api/chats 在 chats.py，.../messages、stop、regenerate、entries、stream 在 messages.py，共用的参数模型与序列化在 common.py。
+
+三、导航与数据流
+
+根地址 / 按 initialized 和本地记录跳转。首次使用进入 /welcome。
+完成配置后，没有项目和聊天记录时进入 /agent-square。有记录时进入 /chat/new，
+有项目时默认选中最近使用的项目。
+
+工作空间路由
+/agent-square         智能体广场
+/agents/:agentId      智能体详情，例如 /agents/mlp
+/chat/new             新对话
+/chat/:id             已保存的对话
+/tasks/new            新任务
+/tasks/:id            已保存的任务
+
+新建页面、广场和智能体详情可用 ?project=<项目ID> 保留项目上下文。
+已保存的对话和任务通过记录 ID 查找所属项目。记录不存在时进入新对话。
+项目、聊天和任务保存在服务端的 data/ 目录，前端启动时通过 /api/workspace 加载到内存；每条对话所选的模型作为界面偏好保存在浏览器。
+侧栏的历史列表按最近一次活动时间分组：Today、Yesterday、Previous 7 days、Previous 30 days，更早的按月份显示；搜索时平铺显示结果。侧栏只保存每条对话的摘要（标题、更新时间、首条提问的预览），打开对话时才从服务端加载它的记录，加载完成前页面不显示输入框。搜索在服务端执行，输入停顿约 0.2 秒后发送关键词，只搜索当前作用域（个人对话或当前项目）内标题或当前分支文字匹配的对话。鼠标悬停在一条对话上会出现操作菜单（Rename、Delete）。删除需要确认，对话的附件随之删除，无法恢复；删除当前打开的对话后回到新对话页。标签行下方、第一个分组标题（如 Today）的右侧有多选图标，鼠标移入列表时显示，点击进入多选模式（菜单里的 Multi-select 也可进入）：列表顶部固定显示“N chats selected”计数和退出按钮，每条对话前是圆形选择框，点击整行切换选中，取消最后一个选择后自动退出，底部提供批量 Delete 并需确认。项目本身的删除暂未提供界面入口。
+关键词或项目变化时，Workspace.vue 取消过期请求，只保留匹配的对话 ID。标题和生成状态从当前缓存读取。
+重命名、删除和切换分支后会重新搜索。切换项目、Chat / Tasks 或关键词时清空多选。
+正在生成的对话禁止单条删除，批量选择中含有正在生成的对话时禁用删除按钮。
+批量删除只移除成功项，失败项保留选中状态。删除当前对话成功后才跳转。
+首次发送时由服务端创建对话，前端收到已保存的提问后跳转。选择附件时只在输入框中暂存文件。附件先上传到对话的附件目录，再随消息发送；点击图片、文件名或助手的附件引用可在对话内预览。图片支持缩放、拖动和切换，PDF 和文本在右侧显示，窄屏全屏显示。按 Esc 关闭预览。下载和新标签页打开由用户主动选择。
+在聊天输入框或提问编辑框中按 Ctrl+V 可粘贴截图和浏览器提供的文件，文字按光标位置正常粘贴。
+图片显示缩略图，文件显示名称。每条消息最多 20 个附件，单个文件最多 50 MB。
+项目对话中，预览里的 Save to project 将文件独立保存。输入框的文件夹按钮打开 Project files，选择 Attach 后只发送引用。同一项目的聊天和任务可复用，删除原对话仍保留项目文件。项目文件列表显示引用它的对话，删除时服务端再次检查。
+普通输入框在发送时上传附件。编辑提问时，选择或粘贴文件后立即上传，提交时仅发送保留的附件引用。
+创建对话时生成记录 ID。记录的 kind 字段区分 chat 和 task，agent 字段记录智能体。
+项目的 agent 决定任务使用哪个智能体。
+新建页面以路由中的项目 ID 为准。Task 下拉框切换项目后，地址、标题、侧栏和 Agent 同步更新。
+未提交的草稿和模型选择按项目保存在内存中，个人聊天独立保存。切回项目时恢复各自的草稿，
+同一项目的 Chat 和 Task 共用文字草稿。发送成功后清空文字，刷新会清空未提交的草稿。
+Chat.vue 通过 v-model:draft 将草稿传给 Composer.vue。首次发送和切换已有对话的模型时，
+store.ts 将模型偏好按对话 ID 写入 localStorage 的 lighttrace.chatModels。
+模型回复由后端调用用户所选模型生成并以流式输出；回复记录所用模型和 token 用量，首轮回复后由模型把首个问题总结为对话标题。任务执行仍待接入。
+模型可以调用工具。每次调用在对话中显示为一行活动记录（搜索显示关键词，读取网页显示站点和路径，失败时显示原因），助手回答下方列出引用的来源链接。工具执行期间显示“正在执行”的行（带加载标记和具体动作）。模型的思考过程以流式方式显示在回答上方的可折叠区块里：思考进行时自动展开并显示用时，回答或工具调用开始后自动折叠为“Thought for Ns”，点击可再展开；思考内容只在当前页面会话中保留，刷新后不再显示，也不写入对话文件。平台工具目前是联网搜索和读取网页，由模型根据问题自行决定是否使用，可在设置页的 Web Search 中查看搜索引擎状态、测试连通性以及保存或移除 SerpAPI 密钥（密钥保存在系统凭据库）。
+对话区是页面中唯一的滚动容器，不显示滚动条，可用滚轮或触摸板滚动。回复流式输出时，只要阅读位置在底部附近（80 像素以内）就自动跟随新内容；向上滚动后停止跟随并显示“Jump to latest”按钮，点击按钮或滚回底部即恢复跟随。每个对话各自保存正在生成的回复，因此可以同时让多个对话生成回答：切换到其他对话不影响后台的生成，侧栏中正在生成的对话带有一个闪烁的圆点标记，切回去能看到实时内容和停止按钮，各对话的停止互不影响；同时生成的回复最多 3 个（浏览器对同一站点约保持 6 个连接，每个回复占用一个），超出时提示等待，输入内容保留。服务端立即推送首个片段，合并随后约 50 毫秒内产生的密集片段，页面再把到达的文字缓冲起来、每帧最多更新一次，长回答期间页面保持流畅。回复在服务端后台生成，与页面的连接无关：关闭或刷新页面不会中断回复，重新加载时页面会重新接上仍在生成的对话，恢复实时内容和停止按钮。
+重连时，store.ts 先加载对话快照，streaming.ts 再回放事件。user 和 step 按条目 ID 去重，
+新条目到达时立即更新 head。若回复已在重连前结束，前端重新读取完整对话。
+连接提前关闭或读取失败时，streaming.ts 通过 GET 对话接口核对 generating。
+生成中使用 /stream?after=N 跳过已收到的 N 帧，最多重连两次。已结束时使用最新快照。
+恢复过程只读取服务端状态和事件，原提问只提交一次。结束或恢复失败时清理生成和停止状态。
+同一对话只允许一条回复生成。runtime/live.py 的 idle_chat 保护写入、生成注册和删除。
+生成期间重复提交、删除该对话或删除所属项目均返回 409。项目删除先检查全部对话。
+个人对话保存在 data/chats/<id>/，项目对话保存在 data/projects/<项目ID>/chats/<id>/。
+对话附件位于各自的 attachments/，项目文件位于 data/projects/<项目ID>/files/<附件ID>/。
+meta.json 记录标题和当前分支位置，entries.jsonl 逐行追加。读取时跳过残缺尾行，
+再次写入前在对话锁内截断残缺内容，完整记录缺少换行时补齐换行。中间损坏的记录会报错。
+输入框右下角的按钮在回复生成期间变为停止按钮（深色实心方块），点击或按 Esc 键可停止生成；服务端随即关闭对模型的请求，把已生成的内容保存为助手回复并标注“Stopped”，若尚未生成任何文字则只保留提问。输入框左侧的附件按钮和右下角按钮在悬停、按下和键盘聚焦时有颜色反馈。
+用户提问显示为气泡，助手回答不加方框，直接作为正文显示；工具调用记录显示为不带卡片的细行，“Stopped”是回答下方操作栏里的灰色小字。提问和回答下方都有操作栏，桌面端鼠标悬停时显示（最后一条回答始终显示），触屏设备始终显示：提问下方是复制和编辑，回答下方是复制，最后一条回答另有重新生成。复制写入文本（回答为 Markdown 源文本），成功后图标短暂变为对勾；重新生成使用当前选择的模型再次回答同一个问题，生成期间不可点击。点击编辑后，提问的气泡在原位置变成编辑框，可以修改文字、移除已有附件或添加新附件，Cancel 取消，Send 发送（Enter 发送，Shift+Enter 换行，Esc 取消），发送后立即基于修改后的提问回答。
+对话记录是一棵树：每条记录记住它在自己分支上接在哪一条后面，对话记住当前显示到哪一条。重新生成会在同一条提问下接上新的回答版本；修改提问会在原提问所在的位置接上新的提问版本，原提问及其后面的对话留在原分支上，页面上不再显示。同一位置有多个版本时，提问或回答下方出现“‹ 1/2 ›”切换器，切换后显示该版本及其后面的对话，后续对话也以所选版本为准。重新生成没有产生回答时，服务端把显示位置退回原来的回答。回答生成期间不能修改提问、重新生成或切换版本。
+对话打开后，页面右上角有分享按钮（生成期间不可用），可将当前显示的版本导出为文件：HTML 是自带样式的单个文件，图片附件嵌入其中，其他附件只列出文件名，文件内有“Print or save as PDF”按钮且不含脚本；Markdown 只包含各轮问答的文本。导出在浏览器中完成，不经过服务端。
+如果默认助手失效，进入设置页修复。已有可用聊天模型时进入 Default Models，否则进入 Model Providers。
+首次配置使用 /providers 和 /default-models。密钥弹窗的 Save and close 保存后关闭，Next 保存后打开模型选择器。
+初始化后，工作空间侧栏的 Settings 进入 /settings/providers。
+设置侧栏提供 Model Providers、Default Models 和 Web Search，后两项使用 /settings/default-models 和 /settings/web-search。
+模型配置子路由复用初始化页面，通过 settings 属性隐藏向导导航。Save changes 保存后停留在设置页。
+初始化完成后访问旧配置网址会跳转到对应设置项。Back 返回进入设置前的工作空间页面。
+首次添加密钥时，后端验证模型目录后写入凭据库。Next 复用返回的模型列表。
+更换密钥时后端临时保留候选密钥，选择器预选仍在目录里的旧模型。确认后并行验证，
+只提交通过的模型和新密钥。取消、全部失败或验证过期时保留旧配置。
+普通同步默认不勾选任何模型，仅追加用户选择并通过验证的模型。
+内置服务商的 API Host 默认只读，只能通过铅笔图标开启编辑。按 Enter 或移开焦点保存，
+按 Esc 取消。还原图标从 modelConfig.ts 的 defaultHosts 读取注册表默认地址并保存。自定义服务商可直接编辑地址。
+点击 Sync 也可以打开模型选择器。
+在 Sync 的 Embedding 分类中选择嵌入模型，添加时自动验证。
+启用服务商的嵌入模型会出现在默认模型页的 Embedding Model 选项中。
+服务商主页和模型选择器默认展开所有分组，点击组名可折叠。主页显示 Chat、Embedding 和 Image 标签。
+全选和取消全选仅作用于当前可见结果。搜索和筛选保留已选项，弹窗显示总数和隐藏项数量。
+/default-models 要求至少有一个已启用的聊天模型。Get Started 保存默认项后按根地址规则进入工作空间。
+浏览器刷新和前进后退由 Vue Router 处理。新增页面时同时在 public/api/web.py
+注册 GET 路径，以便直接访问时返回 dist/index.html。
+广场从 workspace/registry/agents.json 读取卡片数据。点击 Explore 或侧栏的智能体名称进入详情页。
+所有智能体共用 AgentDetail.vue。侧栏汇总全部项目，详情页按项目的 agent 字段过滤，仅显示当前智能体的项目。
+详情页在介绍下方按顺序列出注册表中的 workflows，未定义时不显示该区块。
+点击已有项目或创建新项目后进入该项目的 New Chat。新项目自动绑定当前智能体。
+广场与详情页共用 AgentArt.vue，按智能体 ID 读取 assets/agents/ 下的插图。
+MLP、MD、DFT 分别使用 mlp.webp、md.webp 和 dft.webp。建议保持 2.25:1 的宽高比。
+替换对应文件后刷新页面即可查看。插图加载失败时显示智能体图标。
+
+配置由 services/modelConfig.ts 管理。保存按顺序提交快照，后端确认后再更新界面。默认模型标识为
+服务商 ID/完整模型 ID。删除或停用默认助手会清空默认项，保留初始化标记。
+模型家族取首个斜杠之前的名称。没有斜杠时取首个连字符、下划线、冒号或空格之前的名称。
+deepseek-v4.1-flash-1217 归入 deepseek，siliconflow/deepseek-r1-0528 归入 siliconflow。
+模型分为 Chat、Embedding 和 Image。同步时按元数据和名称分类一次，筛选和统计复用分类结果。
+其余模型默认归入 Chat。
+手动添加默认使用 Chat。Image 通过服务商目录核对模型 ID，不发起图片生成。能力图标只展示明确报告的能力。
+
+四、后端接口
+
+GET  /api/workspace                          读取项目、对话摘要和生成状态。
+GET  /api/workspace/search                   按项目或个人对话范围搜索。
+POST /api/projects                           创建项目。
+POST /api/chats                              创建个人对话。
+POST /api/projects/{project_id}/chats        创建项目对话。
+
+以下路径以 /api/chats/{id} 为例，项目对话使用 /api/projects/{project_id}/chats/{id}。
+GET、PATCH、DELETE 对话路径分别读取、重命名和删除对话。GET 返回完整记录及 generating。
+POST /messages/stream                        发送提问并接收流式事件。
+GET  /stream?after=N                         跳过前 N 帧后继续接收，默认从头回放。
+POST /stop、/regenerate                      停止或重新生成。
+POST /messages/{entry_id}/edit               编辑提问并生成新分支。
+POST /entries/{entry_id}/select              切换分支。
+POST /attachments                            上传附件。
+GET  /attachments/{attachment_id}            读取附件。
+GET  /attachments/{attachment_id}/text       文本预览，offset 指定起点，每页最多 40000 字符。
+GET  /api/projects/{project_id}/files        列出项目文件及引用。
+POST /api/projects/{project_id}/files        保存已发送的附件，提交 chat_id 和 attachment_id。
+GET、DELETE /api/projects/{project_id}/files/{attachment_id} 读取或删除项目文件。
+
+
+GET  /api/agents                             读取广场卡片和工作流介绍。
+GET  /api/setup                              读取内置服务商、初始化状态、已保存配置和密钥状态。
+PUT  /api/model-configs                      保存公开配置及默认模型。
+PUT  /api/model-configs/{provider_id}/secret  首次保存、删除密钥或发起密钥替换。
+DELETE /api/model-configs/replacement        取消未提交的密钥替换。
+POST /api/models/{provider_id}/sync          获取模型列表及能力元数据。
+POST /api/models/{provider_id}/check         发送测试请求，检查指定模型的连接。
+
+public/api/app.py 注册接口和中间件，web.py 提供页面和静态资源。agents.py 读取智能体注册表，configuration.py 管理配置和密钥，
+models.py 处理模型同步与检查。replacements.py 在内存中保存待验证的密钥，最长 15 分钟。
+更换密钥时，检查请求携带 replacement 标识，保存配置时用 X-Model-Replacement 请求头提交标识。
+公开配置由 public/storage/config.py 写入 data/lighttrace.db。密钥单独提交，后端通过
+public/config/secrets.py 访问系统凭据库。前端用 hasKey 表示密钥状态，用 keyPreview 显示掩码。
+密钥绑定服务商 ID、协议及 API Host。旧版未绑定地址的密钥须重新保存一次。
+模型同步和连接检查由后端调用 public/llm/client.py。同步时由 capabilities.py 解析能力。
+Sync 可在启用服务商之前查询远程目录。网页聊天与智能体调用由 public/llm/resolver.py 校验已启用服务商及已选模型。
+模型引用只按第一个斜杠分割，保留模型 ID 内的斜杠。智能体的 available_models() 读取本地配置，discover_models() 才访问远程目录。
+验证弹窗和批量复查共用并行队列，每批最多同时检查 4 个聊天或嵌入模型。仅保存通过的模型。
+首次添加或普通同步全部失败时保留原配置。Verify 按钮复查已保存的聊天和嵌入模型，行内状态可单独重试。
+

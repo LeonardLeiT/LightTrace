@@ -1,0 +1,53 @@
+# Single-Point Energy Calculation
+# =============================================================================#
+# Atomic setup
+# -----------------------------------------------------------------------------#
+    # General settings
+    units               metal
+    atom_style          atomic
+    boundary            p p p
+
+    # Atom definition
+    variable            Struc string SiO2
+    print               "Struc = ${Struc}"
+    read_data           Structure/${Struc}.lmp
+
+    variable            N equal count(all)
+    print               "N = ${N}"
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Interatomic Potential
+# -----------------------------------------------------------------------------#
+    # Set up interaction
+    pair_style          ...
+    pair_coeff          ...
+
+    neighbor            2.0 bin
+    neigh_modify        check yes every 1 delay 0
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Single-Point Energy Calculation
+# -----------------------------------------------------------------------------#
+    # Thermodynamic output
+    thermo              1
+    thermo_style        custom step atoms pe vol press
+    thermo_modify       norm no
+
+    # Single-point calculation
+    run                 0
+
+    # Energy and volume per atom
+    variable            E_atom equal pe/v_N
+    variable            V_atom equal vol/v_N
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Output Results
+# -----------------------------------------------------------------------------#
+    print               "Energy = ${E_atom} eV/atom"
+    print               "Volume = ${V_atom} Angstrom^3/atom"
+
+    print               "${Struc} ${V_atom} ${E_atom}" append Energy_Volume.txt
+#------------------------------------------------------------------------------#

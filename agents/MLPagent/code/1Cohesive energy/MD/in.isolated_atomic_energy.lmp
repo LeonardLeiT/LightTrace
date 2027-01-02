@@ -1,0 +1,95 @@
+# Isolated Atomic Energy Calculation
+# =============================================================================#
+# Atomic setup
+# -----------------------------------------------------------------------------#
+    # General variables
+    variable            L equal 30.0
+    variable            Center equal ${L}/2.0
+
+    # General settings
+    units               metal
+    atom_style          atomic
+    boundary            f f f
+
+    # Simulation box
+    region              Box block 0 ${L} 0 ${L} 0 ${L} units box
+    create_box          2 Box
+
+    # Atomic masses
+    mass                1 28.0855       # Si
+    mass                2 15.9994       # O
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Interatomic Potential
+# -----------------------------------------------------------------------------#
+	pair_style       	deepmd  graph.pb
+	pair_coeff       	* *
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Computer Settings
+# -----------------------------------------------------------------------------#
+    variable            N equal count(all)
+    variable            Energy equal pe
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Thermodynamic output
+# -----------------------------------------------------------------------------#
+    thermo              1
+    thermo_style        custom step atoms pe
+    thermo_modify       norm no
+# -----------------------------------------------------------------------------#
+
+# =============================================================================#
+# Isolated Si Atomic Energy
+# -----------------------------------------------------------------------------#
+    # Create isolated Si atom
+    create_atoms        1 single ${Center} ${Center} ${Center} units box
+    print               "N = ${N}"
+
+    # Single-point energy calculation
+    run                 0
+
+    # Record atomic energy
+    variable            E_Si equal ${Energy}
+    print               "E_Si = ${E_Si} eV"
+
+    # Remove Si atom
+    delete_atoms        group all
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Isolated O Atomic Energy
+# -----------------------------------------------------------------------------#
+    # Create isolated O atom
+    create_atoms        2 single ${Center} ${Center} ${Center} units box
+    print               "N = ${N}"
+
+    # Single-point energy calculation
+    run                 0
+
+    # Record atomic energy
+    variable            E_O equal ${Energy}
+    print               "E_O = ${E_O} eV"
+
+    # Remove O atom
+    delete_atoms        group all
+#------------------------------------------------------------------------------#
+
+# =============================================================================#
+# Output Results
+# -----------------------------------------------------------------------------#
+    # Print isolated atomic energies
+    print               "========================================"
+    print               "Isolated Atomic Energy"
+    print               "Si = ${E_Si} eV"
+    print               "O  = ${E_O} eV"
+    print               "========================================"
+
+    # Save isolated atomic energies
+    print               "# Element Energy(eV)" file Isolated_Energy.txt
+    print               "Si ${E_Si}" append Isolated_Energy.txt
+    print               "O  ${E_O}" append Isolated_Energy.txt
+#------------------------------------------------------------------------------#

@@ -1,0 +1,34 @@
+{
+  "agents": [
+    {
+      "id": "mlp",
+      "name": "MLP Agent",
+      "description": "From reference data to trained potentials. Build, test, and refine your models.",
+      "path": "agents/MLPagent",
+      "status": "planned",
+      "icon": "lattice",
+      "keywords": "machine learning potentials",
+      "workflows": [
+        "Research requirements → Generate data",
+        "DFT dataset → Train a potential",
+        "Existing potential → Run benchmarks"
+      ]
+    },
+    {
+      "id": "md",
+      "name": "MD Agent",
+      "description": "A dedicated workspace for molecular dynamics workflows.",
+      "status": "reserved",
+      "icon": "motion",
+      "keywords": "molecular dynamics"
+    },
+    {
+      "id": "dft",
+      "name": "DFT Agent",
+      "description": "Prepare and organize first-principles calculations.",
+      "status": "reserved",
+      "icon": "orbit",
+      "keywords": "density functional theory"
+    }
+  ]
+}

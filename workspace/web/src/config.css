@@ -1,0 +1,12 @@
+.setup-view .panel-title { padding: 0 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; min-height: 68px }
+.setup-view .panel-title h1 { font-size: 20px; margin: 0; letter-spacing: -.4px; font-weight: 600 }
+.setup-view .panel-title>button { padding: 0; width: 35px; height: 35px; font-size: 22px; border-radius: 10px; display: grid; place-items: center }
+:is(.config-view, .setup-view) .field>label { margin-bottom: 9px; font-weight: 500 }
+:is(.config-view, .setup-view) .field { margin-bottom: 24px }
+.setup-view .panel-title>button .ui-icon { width: 19px; height: 19px }
+@media(max-width:800px){.setup-view .panel-title{height:64px;min-height:64px}.setup-view .panel-title h1{font-size:18px}}
+@media(max-width:560px){
+  .setup-view .panel-title{padding:0 16px;gap:10px;height:56px;min-height:56px}
+  .setup-view .panel-title>button{width:40px;height:40px}
+  :is(.config-view, .setup-view) .field{margin-bottom:18px}
+}

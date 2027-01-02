@@ -1,0 +1,34 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Python environments and packaging
+.venv/
+venv/
+.tox/
+.nox/
+*.egg-info/
+.eggs/
+/build/
+/dist/
+
+# Local application data and credentials
+/data/
+.env
+.env.*
+!.env.example
+.codex
+.codex-*
+
+# Frontend dependencies and build output
+workspace/web/node_modules/
+workspace/web/dist/

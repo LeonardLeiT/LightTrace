@@ -1,0 +1,92 @@
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  --ink: #0b1435;
+  --muted: #607089;
+  --accent: #1765ba;
+  --line: #e1e7ef;
+  --surface: #f6f8fc;
+  --tint: #edf4ff;
+  --header-gradient: linear-gradient(90deg, #e8f4ff, #f4f7ff 50%, #efefff);
+  --radius: 10px;
+  color: var(--ink);
+  background: var(--surface);
+}
+*{box-sizing:border-box}
+body { margin: 0 }
+button,input,select { font: inherit }
+button,a,input,select { outline-offset: 3px }
+:is(button,a,input,select,summary):focus-visible { outline: 2px solid #4788db }
+button { cursor: pointer; border: 1px solid var(--line); border-radius: var(--radius); background: white; color: inherit; padding: 8px 13px; transition: background-color .15s, border-color .15s, color .15s }
+button:hover:not(:disabled) { background: #f1f5fb }
+button:disabled { opacity: .45; cursor: not-allowed }
+button.primary { background: var(--ink); border-color: var(--ink); color: white; font-weight: 600 }
+button.primary:hover:not(:disabled) { background: #1b3263; border-color: #1b3263 }
+button.primary:active:not(:disabled) { background: #060c25 }
+button.link { border: 0; background: none; color: var(--accent); padding: 0 }
+a{color:var(--accent);text-decoration:none}
+input,select { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; background: white; color: #293344; width: 100% }
+input::placeholder { color: #718096 }
+input:not([type=checkbox]):focus,select:focus { border-color: #6b9bea; outline: 2px solid #e1ecff; outline-offset: 0 }
+label { display: block; font-weight: 500; margin: 0 0 9px }
+.input-row { display: flex; gap: 8px }
+.input-row input { min-width: 0 }
+.input-row button { white-space: nowrap }
+.actions { display: flex; gap: 7px }
+.error { color: #bd4141!important }
+button:has(>.ui-icon) { display: inline-flex; align-items: center; justify-content: center; gap: 8px }
+.search-field { position: relative; min-width: 0 }
+.search-field > .ui-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #748297; pointer-events: none }
+.search-field input { padding-left: 38px }
+.search-field:focus-within > .ui-icon { color: var(--accent) }
+@media(prefers-reduced-motion:reduce) {
+  button { transition: none }
+}
+@media(max-width:560px) {
+  :root { font-size: 15px }
+}
+
+/* Conversation messages: shared by the stored entries and by the reply being generated. */
+.entry { display: flex; flex-direction: column; gap: 6px; max-width: 85% }
+.entry.user { align-self: flex-end; align-items: flex-end }
+.entry.user > p { margin: 0; background: var(--tint); padding: 14px 18px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; overflow-wrap: anywhere }
+.entry.assistant { align-self: flex-start; align-items: flex-start; max-width: 100% }
+.entry.tool { align-self: flex-start; max-width: 100% }
+.thought { align-self: flex-start; max-width: 100%; border-left: 3px solid #dce3ed; padding: 2px 0 2px 12px; color: var(--muted); font-size: 13px }
+.thought-head { display: flex; align-items: center; gap: 8px; min-height: 0; padding: 2px 0; border: 0; background: transparent; color: inherit; font: inherit }
+.thought-head .chev { transition: transform .15s; transform: rotate(-90deg) }
+.thought.open .thought-head .chev { transform: rotate(0) }
+.thought-body { max-height: 280px; overflow: auto; margin-top: 4px; font-style: italic; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere }
+.spinner { flex: none; width: 14px; height: 14px; border: 2px solid #c8d2e0; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite }
+@keyframes spin { to { transform: rotate(360deg) } }
+.activity { display: flex; flex-direction: column; gap: 4px; padding: 2px 0; color: #5b6b82; font-size: 13px; max-width: 100% }
+.activity-title { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.activity-title .ui-icon { width: 15px; height: 15px; color: #8794a8 }
+.activity-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60ch }
+.activity-title .state { color: var(--accent) }
+.activity.failed .activity-title .state { color: #b42318 }
+.activity-error { margin: 0; color: #b42318; overflow-wrap: anywhere }
+.activity-sources { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-left: 23px }
+.activity-sources a { color: var(--accent); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.citations { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px }
+.citations a,.citations span,.citations button { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 8px; background: #f1f4f9; color: var(--accent); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cursor { display: inline-block; width: 8px; height: 16px; border-radius: 2px; background: var(--accent); vertical-align: middle; animation: blink 1s steps(2) infinite }
+@keyframes blink { to { opacity: 0 } }
+.markdown { padding: 2px 0; line-height: 1.7; font-size: 15px; max-width: 100%; overflow-x: auto }
+.markdown > :first-child { margin-top: 0 }
+.markdown > :last-child { margin-bottom: 0 }
+.markdown p { margin: 0 0 10px }
+.markdown h1,.markdown h2,.markdown h3,.markdown h4 { font-size: 16px; margin: 14px 0 6px }
+.markdown ul,.markdown ol { margin: 6px 0; padding-left: 22px }
+.markdown a { color: var(--accent) }
+.markdown code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 13px; background: #f1f4f9; padding: 1px 5px; border-radius: 5px }
+.markdown pre { background: #f1f4f9; padding: 12px 14px; border-radius: 10px; overflow: auto; margin: 8px 0 }
+.markdown pre code { background: none; padding: 0 }
+.markdown table { border-collapse: collapse; margin: 8px 0; font-size: 14px }
+.markdown th,.markdown td { border: 1px solid #dce3ed; padding: 6px 10px; text-align: left }
+.markdown th { background: #f1f4f9 }
+.markdown blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #dce3ed; color: #4c5c73 }
+.attachments { display: flex; flex-wrap: wrap; gap: 8px }
+.attachments .thumbnail { border: none; padding: 0; max-width: 100%; border-radius: 12px }
+.attachments img { display: block; max-width: min(240px, 100%); max-height: 200px; border-radius: 12px }
+.attachments .chip { overflow-wrap: anywhere; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: white; border: 1px solid #dce3ed; font-size: 14px }
